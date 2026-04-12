@@ -74,7 +74,7 @@ const ReviewPaper = () => {
 
   // Fetch available examiners for supervisors / lecturers based on paper course
   useEffect(() => {
-    if (!token || !paper || (user?.role !== 'under_supervision' && user?.role !== 'lecturer')) return;
+    if (!token || !paper || (user?.currentRole !== 'under_supervision' && user?.currentRole !== 'lecturer')) return;
 
     const fetchExaminers = async () => {
       try {
@@ -93,7 +93,7 @@ const ReviewPaper = () => {
     };
 
     fetchExaminers();
-  }, [token, user?.role, paper]);
+  }, [token, user?.currentRole, paper]);
 
   if (loading) {
     return (
@@ -116,9 +116,9 @@ const ReviewPaper = () => {
     );
   }
 
-  const isUnderSupervisor = user?.role === 'under_supervision';
-  const isExaminer = user?.role === 'examiner';
-  const isLecturer = user?.role === 'lecturer';
+  const isUnderSupervisor = user?.currentRole === 'under_supervision';
+  const isExaminer = user?.currentRole === 'examiner';
+  const isLecturer = user?.currentRole === 'lecturer';
 
   const canReview =
     (isUnderSupervisor && paper.status === 'under_supervision') ||

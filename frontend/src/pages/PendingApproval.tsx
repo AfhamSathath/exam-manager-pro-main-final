@@ -29,7 +29,7 @@ const PendingApproval = () => {
     if (!user?.id || !token) return;
 
     // Check if user has hod role
-    if (user.role !== 'hod') {
+    if (user.currentRole !== 'hod') {
       setError('Access denied: Only Head of Department can view pending approvals');
       setLoading(false);
       return;

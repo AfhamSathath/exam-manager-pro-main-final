@@ -33,7 +33,7 @@ export const protect = async (req, res, next) => {
         return res.status(401).json({ message: "Not authorized, user not found" });
       }
 
-      console.log('User found:', req.user.email, 'Role:', req.user.role);
+      console.log('User found:', req.user.email, 'Roles:', req.user.roles);
       next();
     } catch (err) {
       console.error("JWT verification error:", err.message);
@@ -54,7 +54,7 @@ export const authorize = (...roles) => (req, res, next) => {
     return res.status(401).json({ message: "Not authorized" });
   }
 
-  if (!roles.includes(req.user.role)) {
+  if (!req.user.roles || !req.user.roles.some(role => roles.includes(role))) {
     return res.status(403).json({ message: "Forbidden: insufficient permissions" });
   }
 

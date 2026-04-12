@@ -40,21 +40,20 @@ app.use((req, res, next) => {
   const isDevelopment = process.env.NODE_ENV !== 'production';
   
   // For development: allow localhost connections
-  // For production: restrict to specific domains
   const connectSrc = isDevelopment 
-    ? "'self' http://localhost:* ws://localhost:* ws://127.0.0.1:*"
-    : "'self'";
+    ? "'self' http://localhost:* ws://localhost:* ws://127.0.0.1:* https://accounts.google.com"
+    : "'self' https://accounts.google.com";
   
   res.setHeader(
     'Content-Security-Policy',
     `
       default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval';
+      script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com;
       style-src 'self' 'unsafe-inline';
-      img-src 'self' data: https:;
+      img-src 'self' data: https: https://*.googleusercontent.com;
       font-src 'self' data:;
       connect-src ${connectSrc};
-      frame-src 'self';
+      frame-src 'self' https://accounts.google.com;
       object-src 'none';
       base-uri 'self';
       form-action 'self';

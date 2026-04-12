@@ -64,7 +64,7 @@ const ExaminerDashboard = () => {
   };
 
   const openPdf = (pdfUrl?: string) => {
-    if (user?.role !== 'examiner') {
+    if (user?.currentRole !== 'examiner') {
       alert('Unauthorized: Only examiners can access papers for moderation');
       return;
     }

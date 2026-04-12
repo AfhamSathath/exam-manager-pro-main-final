@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -22,7 +22,11 @@ import PendingApproval from "./pages/PendingApproval";
 import ApprovePaper from "./pages/ApprovePaper";
 import ApprovedPapers from "./pages/ApprovedPapers";
 import Repository from "./pages/Repository";
+import ForgotPassword from "./pages/ForgotPassword";
+ import ResetPassword from "./pages/ResetPassword";
+import RoleSelection from "./pages/RoleSelection";
 import NotFound from "./pages/NotFound";
+import { useLocation } from "react-router-dom";
 
 const queryClient = new QueryClient();
 
@@ -31,10 +35,17 @@ const queryClient = new QueryClient();
  */
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useAuth();
+  const location = useLocation();
 
   if (user === undefined) return <div>Loading...</div>; // optional spinner
 
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  if (user && user.roles.length > 1 && !user.currentRole && location.pathname !== "/role-selection") {
+    return <Navigate to="/role-selection" replace />;
+  }
+
+  return <>{children}</>;
 };
 
 const AppRoutes = () => (
@@ -43,6 +54,9 @@ const AppRoutes = () => (
     <Route path="/login" element={<Login />} />
     <Route path="/register" element={<Register />} />
     <Route path="/verify-otp" element={<VerifyOTP />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/role-selection" element={<ProtectedRoute><RoleSelection /></ProtectedRoute>} />
 
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/dashboard/create-paper" element={<ProtectedRoute><CreatePaper /></ProtectedRoute>} />
@@ -63,15 +77,17 @@ const AppRoutes = () => (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <AppRoutes />
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
+      <AuthProvider>
+        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <TooltipProvider>
+            <div className="min-h-screen bg-background font-sans antialiased">
+              <AppRoutes />
+              <Toaster />
+              <Sonner />
+            </div>
+          </TooltipProvider>
+        </Router>
+      </AuthProvider>
   </QueryClientProvider>
 );
 

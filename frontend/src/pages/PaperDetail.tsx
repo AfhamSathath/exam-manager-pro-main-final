@@ -73,10 +73,10 @@ const PaperDetail = () => {
 
     // Check authorization: can only view if owner/involved or privileged role
     const canAccess =
-      user?.role === 'hod' ||
-      (user?.role === 'lecturer' && getParticipantId(paper.lecturerId) === user.id) ||
-      (user?.role === 'examiner' && getParticipantId(paper.examinerId) === user.id) ||
-      (user?.role === 'under_supervision' && getParticipantId(paper.supervisorId) === user.id);
+      user?.currentRole === 'hod' ||
+      (user?.currentRole === 'lecturer' && getParticipantId(paper.lecturerId) === user.id) ||
+      (user?.currentRole === 'examiner' && getParticipantId(paper.examinerId) === user.id) ||
+      (user?.currentRole === 'under_supervision' && getParticipantId(paper.supervisorId) === user.id);
 
     if (!canAccess) {
       setResolvedPdfUrl(undefined);
@@ -165,7 +165,7 @@ URL: ${resolvedPdfUrl}`
       : paper.lecturerId?._id || paper.lecturerId?.id;
 
   const canSubmitRevision =
-    user?.role === 'lecturer' &&
+    user?.currentRole === 'lecturer' &&
     paper.status === 'revision_required' &&
     lecturerIdValue &&
     String(lecturerIdValue) === String(user.id);
@@ -349,7 +349,7 @@ URL: ${resolvedPdfUrl}`
         )}
 
         {/* Send to HOD */}
-        {paper.status === 'pending_approval' && user?.role === 'lecturer' && (
+        {paper.status === 'pending_approval' && user?.currentRole === 'lecturer' && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

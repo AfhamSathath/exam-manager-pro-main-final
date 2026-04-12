@@ -13,13 +13,13 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user?.role === 'under_supervision') {
+    if (user?.currentRole === 'under_supervision') {
       navigate('/dashboard/under-supervision');
     }
   }, [user, navigate]);
 
   const renderDashboard = () => {
-    switch (user?.role) {
+    switch (user?.currentRole) {
       case 'lecturer':
         return <LecturerDashboard />;
       case 'examiner':
@@ -27,7 +27,7 @@ const Dashboard = () => {
       case 'hod':
         return <HODDashboard />;
       default:
-        return <div>Unknown role</div>;
+        return <div>Please select a role</div>;
     }
   };
 

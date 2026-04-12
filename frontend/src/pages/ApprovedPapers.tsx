@@ -18,7 +18,7 @@ const ApprovedPapers = () => {
 
     // Check if user has appropriate role
     const allowedRoles = ['hod', 'lecturer', 'examiner'];
-    if (!allowedRoles.includes(user.role)) {
+    if (!allowedRoles.includes(user.currentRole || '')) {
       setLoading(false);
       return;
     }

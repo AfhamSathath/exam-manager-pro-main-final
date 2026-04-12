@@ -13,6 +13,7 @@ import {
   Bell,
   LogOut,
   User,
+  UserCog,
   Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -60,7 +61,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   ];
 
   const getNavItems = () => {
-    switch (user?.role) {
+    switch (user?.currentRole) {
       case 'lecturer':
         return getLecturerNavItems();
       case 'examiner':
@@ -75,7 +76,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
 
   const getRoleBadgeStyles = () => {
-    switch (user?.role) {
+    switch (user?.currentRole) {
       case 'lecturer':
         return 'bg-lecturer text-lecturer-foreground';
       case 'examiner':
@@ -90,7 +91,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   };
 
   const getRoleLabel = () => {
-    switch (user?.role) {
+    switch (user?.currentRole) {
       case 'lecturer':
         return 'Lecturer';
       case 'examiner':
@@ -150,7 +151,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <User className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.fullName}</p>
+              <p className="text-sm font-medium truncate">{user?.name}</p>
               <span className={cn(
                 'inline-block px-2 py-0.5 text-xs rounded-full mt-1',
                 getRoleBadgeStyles()
@@ -159,6 +160,19 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </span>
             </div>
           </div>
+
+          {user && user.roles.length > 1 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full mb-2 justify-start border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent"
+              onClick={() => navigate('/role-selection')}
+            >
+              <UserCog className="w-4 h-4 mr-2" />
+              Switch Role
+            </Button>
+          )}
+
           <Button
             variant="ghost"
             className="w-full justify-start text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"

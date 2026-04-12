@@ -76,7 +76,7 @@ const LecturerDashboard = () => {
 
   // Fetch available examiners for lecturer for direct assignment when supervisor_approved
   useEffect(() => {
-    if (!user || !token || user.role !== 'lecturer') return;
+    if (!user || !token || user.currentRole !== 'lecturer') return;
 
     // Fetch examiners for papers that are supervisor_approved
     const supervisorApprovedPapers = papers.filter(paper => paper.status === 'supervisor_approved');
@@ -136,7 +136,7 @@ const LecturerDashboard = () => {
   };
 
   const openPdf = (pdfUrl?: string) => {
-    if (user?.role !== 'lecturer' && user?.role !== 'examiner' && user?.role !== 'under_supervision' && user?.role !== 'hod') {
+    if (user?.currentRole !== 'lecturer' && user?.currentRole !== 'examiner' && user?.currentRole !== 'under_supervision' && user?.currentRole !== 'hod') {
       alert('Unauthorized: Cannot access papers');
       return;
     }
@@ -191,7 +191,7 @@ const LecturerDashboard = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Welcome back, {user?.fullName}</h1>
+          <h1 className="text-3xl font-bold">Welcome back, {user?.name}</h1>
           <p className="text-muted-foreground mt-1">Manage your examination papers</p>
         </div>
         <Link to="/dashboard/create-paper">

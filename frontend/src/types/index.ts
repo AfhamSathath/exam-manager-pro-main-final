@@ -30,13 +30,13 @@ export type PaperStatus =
 // Paper Types
 export type PaperType = "exam" | "assessment";
 
-// User Interface
 export interface User {
   id: string;
   email: string;
-  password: string;
-  fullName: string;
-  role: UserRole;
+  password?: string;
+  name: string;
+  roles: UserRole[];
+  currentRole?: UserRole;
   department: Department;
   createdAt: string;
 }

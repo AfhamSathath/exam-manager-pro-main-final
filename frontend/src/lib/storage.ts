@@ -9,33 +9,7 @@ const initializeDemoData = () => {
   const users = getUsers();
   if (users.length === 0) {
     const demoUsers: User[] = [
-      {
-        id: 'demo-lecturer-1',
-        email: 'lecturer@cs.edu',
-        password: 'password123',
-        fullName: 'Dr. John Smith',
-        role: 'lecturer',
-        department: 'Computer Science',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'demo-examiner-1',
-        email: 'examiner@cs.edu',
-        password: 'password123',
-        fullName: 'Dr. Sarah Johnson',
-        role: 'examiner',
-        department: 'Computer Science',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'demo-hod-1',
-        email: 'hod@cs.edu',
-        password: 'password123',
-        fullName: 'Prof. Michael Brown',
-        role: 'hod',
-        department: 'Computer Science',
-        createdAt: new Date().toISOString(),
-      },
+
     ];
     localStorage.setItem(USERS_KEY, JSON.stringify(demoUsers));
   }
@@ -96,8 +70,8 @@ export const getPapersByLecturer = (lecturerId: string): Paper[] => {
 };
 
 export const getPapersByExaminer = (examinerId: string, department: string): Paper[] => {
-  return getPapers().filter(p => 
-    p.department === department && 
+  return getPapers().filter(p =>
+    p.department === department &&
     (p.status === 'pending_moderation' || p.examinerId === examinerId)
   );
 };
@@ -107,15 +81,15 @@ export const getPapersByDepartment = (department: string): Paper[] => {
 };
 
 export const getPapersForHOD = (department: string): Paper[] => {
-  return getPapers().filter(p => 
-    p.department === department && 
+  return getPapers().filter(p =>
+    p.department === department &&
     (p.status === 'pending_approval' || p.status === 'approved' || p.status === 'printed')
   );
 };
 
 export const getRepositoryPapers = (department: string): Paper[] => {
-  return getPapers().filter(p => 
-    p.department === department && 
+  return getPapers().filter(p =>
+    p.department === department &&
     (p.status === 'approved' || p.status === 'printed')
   );
 };

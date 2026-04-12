@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ["lecturer", "examiner", "under_supervision", "hod", "admin"], default: "lecturer" },
+  roles: [{ type: String, enum: ["lecturer", "examiner", "under_supervision", "hod", "admin"], default: ["lecturer"] }],
   department: { type: String, required: true }, // important: used by HOD filtering
   year: { type: String }, // for examiners: the year they examine
   semester: { type: String }, // for examiners: the semester they examine

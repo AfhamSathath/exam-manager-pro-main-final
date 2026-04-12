@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 import { sendWorkflowEmail } from "../utils/emailService.js";
 
-const sendNotification = async ({ userId, title, message, emailData = null }) => {
+const sendNotification = async ({ userId, title, message, emailData = null, actionText = "Access Dashboard", actionUrl = "/login" }) => {
   try {
     if (!userId) return;
     await Notification.create({ userId, title, message });
@@ -13,7 +13,7 @@ const sendNotification = async ({ userId, title, message, emailData = null }) =>
     if (emailData) {
       const { email, name, subject } = emailData;
       if (email && name) {
-        await sendWorkflowEmail(email, name, subject || title, message);
+        await sendWorkflowEmail(email, name, subject || title, message, actionText, actionUrl);
       }
     }
   } catch (err) {
@@ -107,8 +107,10 @@ export const createPaper = async (req, res) => {
       await sendNotification({
         userId: String(supervisorId),
         title: "New paper assigned",
-        message: `${courseName} has been assigned to you for supervision`,
+        message: `The exam paper for "${courseName}" has been assigned to you for supervision. Please review the content and provide your feedback.`,
         emailData: supervisor ? { email: supervisor.email, name: supervisor.name } : null,
+        actionText: "Review Paper",
+        actionUrl: `/dashboard/review/${paper._id}`
       });
     } else if (nextStatus === "pending_moderation") {
       const examiners = await User.find({ role: "examiner", department: req.user?.department }).select("_id email name").lean();
@@ -118,6 +120,8 @@ export const createPaper = async (req, res) => {
           title: "New paper pending moderation",
           message: `${courseName} is ready for review`,
           emailData: { email: ex.email, name: ex.name },
+          actionText: "Moderate Paper",
+          actionUrl: `/dashboard/review/${paper._id}`
         });
       }
     }
@@ -152,8 +156,10 @@ export const submitPaper = async (req, res) => {
       await sendNotification({
         userId: String(paper.supervisorId),
         title: "Paper awaiting your review",
-        message: `${paper.courseName} has been sent to you for supervision`,
+        message: `A revised version of "${paper.courseName}" has been submitted for your supervision. Please re-examine the changes.`,
         emailData: supervisor ? { email: supervisor.email, name: supervisor.name } : null,
+        actionText: "Review Revisions",
+        actionUrl: `/dashboard/review/${paper._id}`
       });
 
       return res.json({ message: "Submitted to under supervision", paper });
@@ -169,9 +175,11 @@ export const submitPaper = async (req, res) => {
     for (const ex of examiners) {
       await sendNotification({
         userId: String(ex._id),
-        title: "New paper pending moderation",
-        message: `${paper.courseName} is ready for your review`,
+        title: "Paper pending moderation",
+        message: `The exam paper for "${paper.courseName}" is now ready for moderation. Please review the submitted paper and provide your feedback.`,
         emailData: { email: ex.email, name: ex.name },
+        actionText: "Moderate Paper",
+        actionUrl: `/dashboard/review/${paper._id}`
       });
     }
 
@@ -446,8 +454,10 @@ export const examinerModerate = async (req, res) => {
         await sendNotification({
           userId: String(paper.lecturerId),
           title: "Under supervision approved",
-          message: `${paper.courseName} has been approved by under-supervision reviewer and is ready for lecturer to select examiner`,
+          message: `The paper for "${paper.courseName}" has been approved by the supervisor. It is now ready for you to select an examiner for final moderation.`,
           emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+          actionText: "Select Examiner",
+          actionUrl: `/dashboard/papers/${paper._id}`
         });
 
         return res.json({ message: "Under supervision approved; awaiting lecturer to assign examiner", paper });
@@ -462,8 +472,10 @@ export const examinerModerate = async (req, res) => {
         await sendNotification({
           userId: String(paper.lecturerId),
           title: "Revision requested by supervisor",
-          message: `${paper.courseName} requires updates per under-supervision feedback`,
+          message: `The supervisor has requested revisions for "${paper.courseName}". Please check the comments and update the paper.`,
           emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+          actionText: "View Feedback",
+          actionUrl: `/dashboard/papers/${paper._id}`
         });
 
         return res.json({ message: "Revision requested", paper });
@@ -529,8 +541,10 @@ export const examinerModerate = async (req, res) => {
         await sendNotification({
           userId: String(examinerId),
           title: "New paper assigned for moderation",
-          message: `${paper.courseName} has been assigned to you for review`,
+          message: `You have been selected as the 2nd examiner for "${paper.courseName}". Please proceed to moderate the paper.`,
           emailData: examiner ? { email: examiner.email, name: examiner.name } : null,
+          actionText: "Moderate Paper",
+          actionUrl: `/dashboard/review/${paper._id}`
         });
 
         const lecturer = await User.findById(paper.lecturerId).select("email name").lean();
@@ -590,8 +604,10 @@ export const examinerModerate = async (req, res) => {
       await sendNotification({
         userId: String(paper.lecturerId),
         title: "Paper approved by examiner",
-        message: `${paper.courseName} has been approved by the examiner. You can now send it to HOD with both versions.`,
+        message: `Excellent news! The 2nd examiner has approved "${paper.courseName}". You can now proceed to send the paper to the HOD for final approval.`,
         emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+        actionText: "Send to HOD",
+        actionUrl: `/dashboard/papers/${paper._id}`
       });
 
       return res.json({ message: "Paper approved by examiner. Lecturer can send to HOD", paper });
@@ -607,8 +623,10 @@ export const examinerModerate = async (req, res) => {
       await sendNotification({
         userId: String(paper.lecturerId),
         title: "Revision requested by examiner",
-        message: `${paper.courseName} requires changes per examiner feedback`,
+        message: `The 2nd examiner has requested revisions for "${paper.courseName}". Please check their feedback and submit the corrected version.`,
         emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+        actionText: "Check Feedback",
+        actionUrl: `/dashboard/papers/${paper._id}`
       });
 
       return res.json({ message: "Revision requested", paper });
@@ -655,9 +673,11 @@ export const hodApprove = async (req, res) => {
     const lecturer = await User.findById(paper.lecturerId).select("email name").lean();
     await sendNotification({
       userId: String(paper.lecturerId),
-      title: "Paper approved",
-      message: `${paper.courseName} has been approved by HOD`,
+      title: "Paper fully approved",
+      message: `Congratulations! The HOD has granted final approval for "${paper.courseName}". The paper is now being processed for printing.`,
       emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+      actionText: "View Approved Paper",
+      actionUrl: `/dashboard/papers/${paper._id}`
     });
 
     // notify exam department for print
@@ -665,9 +685,11 @@ export const hodApprove = async (req, res) => {
     for (const person of examDept) {
       await sendNotification({
         userId: String(person._id),
-        title: "Paper approved for print",
-        message: `${paper.courseName} has been approved by HOD and is ready for printing`,
+        title: "Paper ready for printing",
+        message: `Final approval for "${paper.courseName}" has been received from the HOD. Please proceed with the confidential printing process.`,
         emailData: { email: person.email, name: person.name },
+        actionText: "Open Repository",
+        actionUrl: `/dashboard/repository`
       });
     }
 
@@ -691,9 +713,11 @@ export const hodReject = async (req, res) => {
     const lecturer = await User.findById(paper.lecturerId).select("email name").lean();
     await sendNotification({
       userId: paper.lecturerId || "",
-      title: "Paper rejected",
-      message: `${paper.courseName} has been rejected by HOD`,
+      title: "Board-Level Revision/Rejection",
+      message: `The HOD has rejected or requested major board-level changes for "${paper.courseName}". Please check the report immediately.`,
       emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+      actionText: "Check Report",
+      actionUrl: `/dashboard/papers/${paper._id}`
     });
 
     res.json({ message: "HOD rejected", paper });
@@ -744,8 +768,10 @@ export const lecturerSendToHOD = async (req, res) => {
       await sendNotification({
         userId: String(hod._id),
         title: "Paper ready for HOD approval",
-        message: `${paper.courseName} has been sent by lecturer with original and examiner-approved final PDFs`,
+        message: `The final version of "${paper.courseName}" has been submitted by the lecturer and is ready for your final approval before printing.`,
         emailData: { email: hod.email, name: hod.name },
+        actionText: "Approve Paper",
+        actionUrl: `/dashboard/approval/${paper._id}`
       });
     }
 
@@ -772,8 +798,10 @@ export const markAsPrinted = async (req, res) => {
     await sendNotification({
       userId: paper.lecturerId || "",
       title: "Paper printed",
-      message: `${paper.courseName} status changed to printed`,
+      message: `The exam paper for "${paper.courseName}" has been successfully printed and securely stored for the examination.`,
       emailData: lecturer ? { email: lecturer.email, name: lecturer.name } : null,
+      actionText: "View History",
+      actionUrl: `/dashboard/papers/${paper._id}`
     });
 
     res.json({ message: "Paper marked as printed", paper });

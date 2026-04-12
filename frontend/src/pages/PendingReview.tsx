@@ -33,7 +33,7 @@ const PendingReview = () => {
     if (!user?.id || !token) return;
 
     // Check if user has examiner role
-    if (user.role !== 'examiner') {
+    if (user.currentRole !== 'examiner') {
       setError('Access denied: Only examiners can view pending reviews');
       setLoading(false);
       return;
@@ -62,7 +62,7 @@ const PendingReview = () => {
 
   const openPdf = (e: React.MouseEvent, pdfUrl?: string) => {
     e.preventDefault();
-    if (user?.role !== 'examiner') {
+    if (user?.currentRole !== 'examiner') {
       alert('Unauthorized: Only examiners can access papers');
       return;
     }

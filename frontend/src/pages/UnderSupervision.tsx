@@ -33,7 +33,7 @@ const UnderSupervision = () => {
     if (!userId || !token) return;
 
     // Check if user has appropriate role
-    if (user.role !== 'examiner' && user.role !== 'under_supervision') {
+    if (user.currentRole !== 'examiner' && user.currentRole !== 'under_supervision') {
       setError('Access denied: Only examiners and under supervision users can view this page');
       setLoading(false);
       return;

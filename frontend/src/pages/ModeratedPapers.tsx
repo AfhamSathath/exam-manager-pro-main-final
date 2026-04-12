@@ -33,7 +33,7 @@ const ModeratedPapers = () => {
     if (!user?.id || !token) return;
 
     // Check if user has examiner role
-    if (user.role !== 'examiner') {
+    if (user.currentRole !== 'examiner') {
       setError('Access denied: Only examiners can view moderated papers');
       setLoading(false);
       return;

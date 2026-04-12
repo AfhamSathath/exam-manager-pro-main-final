@@ -55,10 +55,10 @@ const VerifyOTP = () => {
       
       toast.success("Email verified successfully!");
       
-      // Redirect based on role immediately after verification
-      const userRole = res.data.user.role;
-      if (userRole === 'under_supervision') {
-        navigate("/dashboard/under-supervision");
+      // Redirect based on roles immediately after verification
+      const userData = res.data.user;
+      if (userData.roles && userData.roles.length > 1) {
+        navigate("/role-selection");
       } else {
         navigate("/dashboard");
       }

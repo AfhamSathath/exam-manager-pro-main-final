@@ -51,7 +51,7 @@ const HODDashboard = () => {
   };
 
   const openPdf = (pdfUrl?: string) => {
-    if (user?.role !== 'hod') {
+    if (user?.currentRole !== 'hod') {
       alert('Unauthorized: Only HOD can access papers');
       return;
     }

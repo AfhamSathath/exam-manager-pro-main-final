@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +44,8 @@ const ROLES: { value: UserRole; label: string }[] = [
 
 const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const {  } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -56,16 +59,16 @@ const Register = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "" as UserRole,
+    roles: [] as UserRole[],
     department: "" as Department,
     year: "",
     semester: "",
     courses: [] as string[],
   });
 
-  // Fetch courses when department changes (for examiner role)
+  // Fetch courses when department changes (for examiner roles)
   useEffect(() => {
-    if (formData.role === "examiner" && formData.department) {
+    if (formData.roles.includes("examiner") && formData.department) {
       const fetchCourses = async () => {
         setCourseLoading(true);
         try {
@@ -89,7 +92,7 @@ const Register = () => {
       };
       fetchCourses();
     }
-  }, [formData.role, formData.department, formData.year, formData.semester]);
+  }, [formData.roles, formData.department, formData.year, formData.semester]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,13 +110,13 @@ const Register = () => {
       return;
     }
 
-    if (!formData.role) {
-      toast.error("Please select a role");
+    if (formData.roles.length === 0) {
+      toast.error("Please select at least one role");
       setIsLoading(false);
       return;
     }
 
-    if (formData.role === "examiner") {
+    if (formData.roles.includes("examiner")) {
       if (!formData.year) {
         toast.error("Please select a year");
         setIsLoading(false);
@@ -136,9 +139,10 @@ const Register = () => {
         name: formData.fullName,
         email: formData.email,
         password: formData.password,
-        role: formData.role,
+        roles: formData.roles,
         department: formData.department,
-        ...(formData.role === "examiner" && {
+        isVerified: false,
+        ...(formData.roles.includes("examiner") && {
           year: formData.year,
           semester: formData.semester,
           courses: formData.courses,
@@ -155,6 +159,7 @@ const Register = () => {
       setIsLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-gradient-primary flex items-center justify-center p-4">
@@ -218,89 +223,94 @@ const Register = () => {
                 </div>
               </div>
 
-              {/* Passwords */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Password"
-                      value={formData.password}
-                      onChange={(e) =>
-                        setFormData({ ...formData, password: e.target.value })
-                      }
-                      className="pl-10 pr-10"
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Password"
+                        value={formData.password}
+                        onChange={(e) =>
+                          setFormData({ ...formData, password: e.target.value })
+                        }
+                        className="pl-10 pr-10"
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Confirm</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Confirm Password"
+                        value={formData.confirmPassword}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            confirmPassword: e.target.value,
+                          })
+                        }
+                        className="pl-10 pr-10"
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <Label>Confirm</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm Password"
-                      value={formData.confirmPassword}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      className="pl-10 pr-10"
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                      onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
 
-              {/* Role */}
-              <div>
-                <Label>Role</Label>
-                <Select
-                  value={formData.role}
-                  onValueChange={(value: UserRole) =>
-                    setFormData({ ...formData, role: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((role) => (
-                      <SelectItem key={role.value} value={role.value}>
-                        {role.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Roles */}
+              <div className="space-y-2">
+                <Label>Roles (Select all that apply)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {ROLES.map((role) => (
+                    <label 
+                      key={role.value} 
+                      className={`flex items-center gap-2 border rounded-md p-2 cursor-pointer transition-all hover:border-primary/50 ${
+                        formData.roles.includes(role.value) ? "bg-primary/5 border-primary" : "bg-card"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.roles.includes(role.value)}
+                        onChange={(e) => {
+                          const newRoles = e.target.checked
+                            ? [...formData.roles, role.value]
+                            : formData.roles.filter((r) => r !== role.value);
+                          setFormData({ ...formData, roles: newRoles });
+                        }}
+                        className="w-4 h-4 rounded text-primary focus:ring-primary"
+                      />
+                      <span className="text-sm font-medium">{role.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {/* Department */}
@@ -326,7 +336,7 @@ const Register = () => {
               </div>
 
               {/* Examiner-specific fields */}
-              {formData.role === "examiner" && (
+              {formData.roles.includes("examiner") && (
                 <>
                   {/* Year */}
                   <div>
@@ -424,6 +434,7 @@ const Register = () => {
                 {isLoading ? "Creating account..." : "Create Account"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
+
             </form>
 
             <p className="text-center text-sm mt-6">
